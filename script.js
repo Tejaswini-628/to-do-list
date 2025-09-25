@@ -1,35 +1,49 @@
-const inputBox=document.getElementById("input-box");
-const listContainer=document.getElementById("list-container");
-function addTask(){
-    if(inputBox.value === ''){
+const inputBox = document.getElementById("input-box");
+const listContainer = document.getElementById("list-container");
+
+function addTask() {
+    if (inputBox.value === '') {
         alert('Please enter a task');
-    }
-    else{
+    } else {
         let li = document.createElement("li");
-        li.innerHTML=inputBox.value;
-        listContainer.appendChild(li);
-        let span=document.createElement("span");
-        span.innerHTML="\u00d7";
+        li.innerHTML = inputBox.value;
+
+        let span = document.createElement("span");
+        span.innerHTML = "\u00d7"; // ×
         li.appendChild(span);
+
+        listContainer.appendChild(li);
     }
-    inputBox.value="";
+    inputBox.value = "";
     saveData();
 }
 
-listContainer.addEventListener("click",function(e){
-    if (e.target.tagName==="LI"){
-        e.target.classList.toggle("checked");     
-        saveData(); 
+listContainer.addEventListener("click", function(e){
+    if (e.target.tagName === "LI") {
+        e.target.classList.toggle("checked");
+        saveData();
+    } else if(e.target.tagName === "SPAN") {
+        e.target.parentElement.remove();
+        saveData();
     }
-else if(e.target.tagName === "SPAN"){
-e.target.parentElement.remove();
-saveData();
+});
+
+function saveData() {
+    localStorage.setItem("data", listContainer.innerHTML);
 }
-},false);
-function saveData(){
-    localStorage.setItem("data",listContainer.innerHTML);
+
+function showList() {
+    const data = localStorage.getItem("data");
+    if(data){
+        listContainer.innerHTML = data;
+    }
 }
-function showList(){
-    listContainer.innerHTML=localStorage.getItem("data");
-}
-showTask();
+
+showList();
+
+// Optional: add Enter key functionality
+inputBox.addEventListener("keypress", function(e){
+    if(e.key === "Enter"){
+        addTask();
+    }
+});
